@@ -2,39 +2,82 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #eee9df;
-  --foreground: #29271f;
-  --muted: #706c61;
-  --line: rgba(63, 57, 45, 0.16);
-  --accent: #b6573f;
-  --accent-deep: #873d2e;
+[data-theme='paper'] {
+  color-scheme: light;
+  --color-canvas: #FAFAFA;
+  --color-surface: #FFFFFF;
+  --color-ink: #1F2937;
+  --color-muted: #6B7280;
+  --color-line: #E5E7EB;
+  --color-input-border: #6B7280;
+  --color-primary: #475569;
+  --color-primary-fg: #FFFFFF;
+  --color-primary-hover: #334155;
+  --color-accent: #3B82F6;
+  --color-accent-text: #1D4ED8;
 }
 
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+[data-theme='sepia'] {
+  color-scheme: light;
+  --color-canvas: #FBF0D9;
+  --color-surface: #FFF8E8;
+  --color-ink: #5F4B32;
+  --color-muted: #6F5E48;
+  --color-line: #E6D7B8;
+  --color-input-border: #6F5E48;
+  --color-primary: #475569;
+  --color-primary-fg: #FFFFFF;
+  --color-primary-hover: #334155;
+  --color-accent: #3B82F6;
+  --color-accent-text: #1D4ED8;
 }
 
-* {
-  box-sizing: border-box;
+[data-theme='charcoal'] {
+  color-scheme: dark;
+  --color-canvas: #18181B;
+  --color-surface: #202024;
+  --color-ink: #E4E4E7;
+  --color-muted: #A1A1AA;
+  --color-line: #27272A;
+  --color-input-border: #71717A;
+  --color-primary: #64748B;
+  --color-primary-fg: #FFFFFF;
+  --color-primary-hover: #596A80;
+  --color-accent: #3B82F6;
+  --color-accent-text: #60A5FA;
 }
 
-body {
-  min-height: 100vh;
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.32), transparent 42%),
-    repeating-linear-gradient(0deg, rgba(89, 75, 52, 0.025) 0, rgba(89, 75, 52, 0.025) 1px, transparent 1px, transparent 5px);
+[data-theme='oled'] {
+  color-scheme: dark;
+  --color-canvas: #000000;
+  --color-surface: #0A0A0B;
+  --color-ink: #D1D5DB;
+  --color-muted: #9CA3AF;
+  --color-line: #27272A;
+  --color-input-border: #71717A;
+  --color-primary: #64748B;
+  --color-primary-fg: #FFFFFF;
+  --color-primary-hover: #596A80;
+  --color-accent: #3B82F6;
+  --color-accent-text: #60A5FA;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+  }
 
-::selection {
-  background: rgba(182, 87, 63, 0.2);
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    min-height: 100vh;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
 }
