@@ -80,29 +80,29 @@ export default function ImportPanel() {
   }
 
   return (
-    <div className="mt-8 rounded-2xl border border-[var(--line)] bg-white/60 p-5 sm:p-6">
+    <div className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Import type">
-        <button type="button" role="tab" aria-selected={kind === 'article'} onClick={() => selectKind('article')} className={`rounded-full px-4 py-2 text-sm font-bold ${kind === 'article' ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)] hover:text-[var(--foreground)]'}`}>Article URL</button>
-        <button type="button" role="tab" aria-selected={kind === 'document'} onClick={() => selectKind('document')} className={`rounded-full px-4 py-2 text-sm font-bold ${kind === 'document' ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)] hover:text-[var(--foreground)]'}`}>PDF or DOCX</button>
+        <button type="button" role="tab" aria-selected={kind === 'article'} onClick={() => selectKind('article')} className={`rounded-full px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${kind === 'article' ? 'bg-primary text-primary-fg' : 'text-muted hover:text-ink'}`}>Article URL</button>
+        <button type="button" role="tab" aria-selected={kind === 'document'} onClick={() => selectKind('document')} className={`rounded-full px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${kind === 'document' ? 'bg-primary text-primary-fg' : 'text-muted hover:text-ink'}`}>PDF or DOCX</button>
       </div>
 
       <div className="mt-5">
         {kind === 'article' ? (
-          <label className="block text-sm font-bold text-[var(--foreground)]">Article URL<input value={url} onChange={(event) => setUrl(event.target.value)} type="url" placeholder="https://example.com/article" className="mt-2 block w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 font-normal outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]" /></label>
+          <label className="block text-sm font-bold text-ink">Article URL<input value={url} onChange={(event) => setUrl(event.target.value)} type="url" placeholder="https://example.com/article" className="mt-2 block w-full rounded-xl border border-input bg-surface px-4 py-3 font-normal text-ink transition-colors placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas" /></label>
         ) : (
-          <label className="block text-sm font-bold text-[var(--foreground)]">Reading file<input onChange={handleFile} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="mt-2 block w-full rounded-xl border border-dashed border-[var(--line)] bg-white px-4 py-3 text-sm font-normal file:mr-4 file:rounded-full file:border-0 file:bg-[var(--accent)] file:px-4 file:py-2 file:font-bold file:text-white" />{fileName && <span className="mt-2 block text-xs font-normal text-[var(--muted)]">Selected: {fileName}</span>}</label>
+          <label className="block text-sm font-bold text-ink">Reading file<input onChange={handleFile} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="mt-2 block w-full rounded-xl border border-dashed border-input bg-surface px-4 py-3 text-sm font-normal text-ink file:mr-4 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:font-bold file:text-primary-fg focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas" />{fileName && <span className="mt-2 block text-xs font-normal text-muted">Selected: {fileName}</span>}</label>
         )}
       </div>
 
-      {error && <p role="alert" className="mt-3 text-sm font-semibold text-[var(--accent-deep)]">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm font-semibold text-ink">{error}</p>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={prepareImport} className="rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5">{kind === 'article' ? 'Process article' : 'Validate import'}</button>
-        <button type="button" onClick={checkEngine} disabled={engineStatus === 'checking'} className="rounded-full border border-[var(--line)] px-5 py-2.5 text-sm font-bold text-[var(--foreground)] disabled:opacity-60">{engineStatus === 'checking' ? 'Checking engine...' : 'Check engine'}</button>
-        {engineStatus === 'ready' && <span className="text-sm font-semibold text-green-700">Engine online</span>}
-        {engineStatus === 'offline' && <span className="text-sm font-semibold text-[var(--accent-deep)]">Engine unavailable</span>}
+        <button type="button" onClick={prepareImport} className="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-fg transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas">{kind === 'article' ? 'Process article' : 'Validate import'}</button>
+        <button type="button" onClick={checkEngine} disabled={engineStatus === 'checking'} className="rounded-full border border-line px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-60">{engineStatus === 'checking' ? 'Checking engine...' : 'Check engine'}</button>
+        {engineStatus === 'ready' && <span className="text-sm font-semibold text-accent-text">Engine online</span>}
+        {engineStatus === 'offline' && <span className="text-sm font-semibold text-ink">Engine unavailable</span>}
       </div>
-      {processedTitle && <p className="mt-4 text-sm font-semibold text-green-700">Processed: {processedTitle}</p>}
-      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Files are not uploaded until the PDF/DOCX endpoints are implemented. Article URLs are sent through the same-origin server proxy.</p>
+      {processedTitle && <p className="mt-4 text-sm font-semibold text-accent-text">Processed: {processedTitle}</p>}
+      <p className="mt-4 text-xs leading-5 text-muted">Files are not uploaded until the PDF/DOCX endpoints are implemented. Article URLs are sent through the same-origin server proxy.</p>
     </div>
   );
 }
