@@ -8,9 +8,12 @@ export default function DashboardPage() {
         <a href="/" aria-label="Kradle home">
           <Image src="/brand/kradle-logo.svg" alt="Kradle" width={96} height={62} priority className="h-14 w-auto" />
         </a>
-        <div className="flex items-center gap-4 text-sm font-semibold text-[var(--muted)]">
-          <a className="transition-colors hover:text-[var(--foreground)]" href="/settings">Settings</a>
-          <a className="rounded-full border border-[var(--line)] px-4 py-2 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-deep)]" href="/">Exit</a>
+        <div className="flex items-center gap-4 text-sm font-semibold text-muted">
+          <a className="transition-colors hover:text-ink" href="/settings">Settings</a>
+          <form action="/auth/signout" method="post">
+            <button type="submit" className="transition-colors hover:text-ink">Sign out</button>
+          </form>
+          <a className="rounded-full border border-line px-4 py-2 transition-colors hover:border-accent hover:text-accent-text" href="/">Exit</a>
         </div>
       </nav>
 

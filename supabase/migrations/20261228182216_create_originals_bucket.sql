@@ -1,0 +1,45 @@
+-- Private bucket for uploaded article/document originals.
+-- Path convention: {user_id}/{document_id}/original.{ext}
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'originals',
+  'originals',
+  false,
+  52428800,
+  array[
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'text/plain'
+  ]
+)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+create policy "Users can read own originals"
+  on storage.objects
+  for select
+  to authenticated
+  using (
+    bucket_id = 'originals'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+create policy "Users can upload own originals"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (
+    bucket_id = 'originals'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+create policy "Users can delete own originals"
+  on storage.objects
+  for delete
+  to authenticated
+  using (
+    bucket_id = 'originals'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
