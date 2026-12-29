@@ -1,6 +1,9 @@
+import io
 from pathlib import Path
 
 import pymupdf
+from docx import Document
+from docx.shared import Inches
 
 FIXTURES_DIR = Path(__file__).resolve().parent
 
@@ -84,9 +87,50 @@ def _write_scanned_pdf(path: Path) -> None:
     doc.close()
 
 
+def _write_sample_docx(path: Path) -> None:
+    document = Document()
+    document.core_properties.title = "DOCX Fixture Title"
+    document.core_properties.author = "DOCX Author"
+
+    document.add_heading("Kradle DOCX Guide", level=1)
+    paragraph = document.add_paragraph("A styled paragraph with ")
+    bold_run = paragraph.add_run("bold text")
+    bold_run.bold = True
+    paragraph.add_run(" and ")
+    italic_run = paragraph.add_run("italic text")
+    italic_run.italic = True
+    paragraph.add_run(
+        " that should survive conversion with enough readable words for "
+        "detection and slicing."
+    )
+
+    document.add_heading("A Clear Subheading", level=2)
+    document.add_paragraph(
+        "Bullet one: keep reading calm.", style="List Bullet"
+    )
+    document.add_paragraph(
+        "Bullet two: save your progress.", style="List Bullet"
+    )
+    document.add_paragraph("First numbered step.", style="List Number")
+    document.add_paragraph("Second numbered step.", style="List Number")
+
+    table = document.add_table(rows=2, cols=2)
+    table.cell(0, 0).text = "Column A"
+    table.cell(0, 1).text = "Column B"
+    table.cell(1, 0).text = "Value 1"
+    table.cell(1, 1).text = "Value 2"
+
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 16, 16), False)
+    pixmap.clear_with(200)
+    document.add_picture(io.BytesIO(pixmap.tobytes("png")), width=Inches(0.5))
+    document.add_paragraph("A closing paragraph after the picture.")
+    document.save(str(path))
+
+
 def main() -> None:
     _write_sample_pdf(FIXTURES_DIR / "sample.pdf")
     _write_scanned_pdf(FIXTURES_DIR / "scanned.pdf")
+    _write_sample_docx(FIXTURES_DIR / "sample.docx")
 
 
 if __name__ == "__main__":

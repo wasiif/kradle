@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends
 
 from app.auth import require_api_key
-from app.schemas import ProcessedDocument, TextRequest, UrlRequest
+from app.schemas import FileRequest, ProcessedDocument, TextRequest, UrlRequest
+from app.services.file_processor import process_file
 from app.services.parser.text_parser import process_text
 from app.services.scraper.url_scraper import process_url
 
@@ -16,3 +17,8 @@ async def process_text_route(payload: TextRequest) -> ProcessedDocument:
 @router.post("/url", response_model=ProcessedDocument)
 async def process_url_route(payload: UrlRequest) -> ProcessedDocument:
     return await process_url(payload.url)
+
+
+@router.post("/file", response_model=ProcessedDocument)
+async def process_file_route(payload: FileRequest) -> ProcessedDocument:
+    return await process_file(payload.url, payload.filename)
