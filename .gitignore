@@ -2,6 +2,7 @@
 apps/web/node_modules/
 apps/web/.next/
 apps/web/out/
+*.tsbuildinfo
 
 # Python
 apps/engine/venv/
