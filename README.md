@@ -10,9 +10,9 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?style=for-the-badge\&logo=next.js\&logoColor=white)](https://nextjs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Appwrite](https://img.shields.io/badge/Appwrite-Backend-FD366E?style=for-the-badge\&logo=appwrite\&logoColor=white)](https://appwrite.io/)
+[![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?style=for-the-badge\&logo=supabase\&logoColor=white)](https://supabase.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=for-the-badge\&logo=tailwindcss\&logoColor=white)](https://tailwindcss.com/)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge\&logo=python\&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge\&logo=python\&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
 <br>
@@ -286,7 +286,7 @@ flowchart TD
 
     NEXT["⚡ Next.js 14<br/>App Router"]
 
-    APPWRITE["☁️ Appwrite"]
+    SUPABASE["☁️ Supabase"]
 
     AUTH["🔐 Authentication"]
 
@@ -309,12 +309,12 @@ flowchart TD
     USER --> BROWSER
     BROWSER --> NEXT
 
-    NEXT --> APPWRITE
+    NEXT --> SUPABASE
     NEXT --> FASTAPI
 
-    APPWRITE --> AUTH
-    APPWRITE --> DB
-    APPWRITE --> STORAGE
+    SUPABASE --> AUTH
+    SUPABASE --> DB
+    SUPABASE --> STORAGE
 
     FASTAPI --> SCRAPER
     FASTAPI --> PDF
@@ -536,28 +536,39 @@ kradle/
 │   │   │   └── ui/
 │   │   │
 │   │   ├── lib/
-│   │   │   ├── appwrite/
+│   │   │   ├── supabase/
+│   │   │   ├── theme/
 │   │   │   └── utils/
 │   │   │
 │   │   ├── styles/
 │   │   │
 │   │   └── public/
-│   │       └── fonts/
 │   │
 │   │
 │   └── engine/
 │       │
 │       ├── app/
 │       │   ├── api/
-│       │   │
 │       │   ├── services/
-│       │   │   ├── scraper/
 │       │   │   ├── parser/
-│       │   │   └── slicer/
-│       │   │
+│       │   │   │   ├── docx_parser.py
+│       │   │   │   ├── pdf_parser.py
+│       │   │   │   └── text_parser.py
+│       │   │   ├── scraper/
+│       │   │   │   └── url_scraper.py
+│       │   │   ├── document.py
+│       │   │   ├── fetcher.py
+│       │   │   ├── file_processor.py
+│       │   │   └── slicer.py
 │       │   └── main.py
 │       │
-│       └── requirements.txt
+│       ├── tests/
+│       ├── Dockerfile
+│       ├── requirements.txt
+│       └── requirements-dev.txt
+│
+├── supabase/
+│   └── migrations/
 │
 ├── .env.example
 ├── CONTRIBUTING.md
@@ -575,10 +586,10 @@ kradle/
 | 🎨 Styling          | Tailwind CSS 3.4  | Responsive UI + themes             |
 | 🐍 Backend          | FastAPI           | Content processing API             |
 | 🧠 Processing       | Python            | Parsing, extraction & slicing      |
-| ☁️ Backend Services | Appwrite          | Authentication, database & storage |
-| 🔐 Authentication   | Appwrite Auth     | User authentication                |
-| 🗄 Database         | Appwrite Database | Documents & preferences            |
-| 📦 Storage          | Appwrite Storage  | Uploaded files                     |
+| ☁️ Backend Services | Supabase          | Auth, Postgres database & storage  |
+| 🔐 Authentication   | Supabase Auth     | User authentication                |
+| 🗄 Database         | Supabase Postgres | Documents, slices & preferences    |
+| 📦 Storage          | Supabase Storage  | Uploaded files                     |
 | 🔤 Typography       | Google Fonts      | Reading-focused typography         |
 | 🌍 Languages        | English + Urdu    | Multilingual reading               |
 
@@ -593,10 +604,10 @@ Follow these steps to run Kradle locally.
 Make sure you have:
 
 * **Node.js 18.17+**
-* **Python 3.10+**
-* **npm** or **pnpm**
+* **Python 3.12+**
+* **npm**
 * **Git**
-* An **Appwrite Cloud or self-hosted instance**
+* A **Supabase project** (or local Supabase via the Supabase CLI)
 
 ---
 
@@ -612,36 +623,49 @@ cd kradle
 
 # 2️⃣ Configure Environment Variables
 
-Create the environment file:
+Create the web environment file:
 
 ```bash
 cp .env.example apps/web/.env.local
 ```
 
-Configure the following values:
+For the engine, use `apps/engine/.env.example` as a reference and export the
+values in the shell that starts uvicorn (the engine reads process environment
+variables, not `.env` files). Fill in your project values:
 
 ```env
 # ==========================================
-# Appwrite
+# Supabase
 # ==========================================
 
-NEXT_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+SUPABASE_JWKS_URL=https://your-project-ref.supabase.co/auth/v1/.well-known/jwks.json
 
-NEXT_PUBLIC_APPWRITE_PROJECT_ID=your_project_id_here
-
-NEXT_PUBLIC_APPWRITE_DATABASE_ID=kradle_db
-
-NEXT_PUBLIC_COLLECTION_DOCUMENTS=documents
-
-NEXT_PUBLIC_COLLECTION_SETTINGS=user_settings
-
+# Server-only. Leave empty in templates; never expose as NEXT_PUBLIC_.
+SUPABASE_SECRET_KEY=
 
 # ==========================================
-# FastAPI Processing Engine
+# Web + Engine
 # ==========================================
 
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_ENGINE_URL=http://localhost:8000
+ENGINE_URL=http://localhost:8000
+ENGINE_API_KEY=replace-with-32-byte-random-secret
+IMPORT_SIGNING_SECRET=replace-with-32-byte-random-secret
+
+# ==========================================
+# Engine
+# ==========================================
+
+ENGINE_PORT=8000
+ENGINE_ENV=development
 ```
+
+`SUPABASE_SECRET_KEY` is Supabase's server-only secret key (`sb_secret_…`), the
+replacement for the legacy service-role key. Use the same values for
+`ENGINE_API_KEY` in the web app and the engine.
 
 > ⚠️ Never commit real credentials, secrets, API keys, or private environment files.
 
@@ -679,9 +703,10 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Start the development server:
+Set the engine environment and start the development server:
 
 ```bash
+export ENGINE_API_KEY=replace-with-32-byte-random-secret
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -729,24 +754,39 @@ http://localhost:3000
 
 ---
 
-# ☁️ Appwrite Configuration
+# ☁️ Supabase Configuration
 
-Create an Appwrite project and configure:
+Create a Supabase project (or run `supabase start` for local development) and configure:
 
 ```text
-☁️ Kradle Appwrite Project
+☁️ Kradle Supabase Project
 │
 ├── 🔐 Authentication
+│   └── Email + password provider
 │
-├── 🗄 Database
+├── 🗄 Postgres (public schema + RLS)
 │   ├── documents
+│   ├── slices
+│   ├── reading_progress
+│   ├── slice_completions
 │   └── user_settings
 │
 └── 📦 Storage
-    └── uploaded documents
+    └── originals (private bucket)
 ```
 
-For local development, configure your Appwrite platform/domain with:
+Apply the SQL migrations from `supabase/migrations/` with `supabase db push`
+(or `supabase db reset` for a local project).
+
+Project settings provide the values for `apps/web/.env.local`:
+
+* Project URL → `NEXT_PUBLIC_SUPABASE_URL`
+* Publishable key → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+* Secret key (server-only) → `SUPABASE_SECRET_KEY`
+* JWKS URL → `SUPABASE_JWKS_URL`
+
+For local development with the Supabase CLI, use the local API URL and keys
+printed by `supabase start`, and set the Auth site URL to:
 
 ```text
 http://localhost:3000
@@ -756,55 +796,20 @@ http://localhost:3000
 
 # 🗄 Database Schema
 
-Kradle uses two primary Appwrite collections.
+Kradle uses Supabase Postgres with row-level security enabled and forced on
+every user table. See `supabase/migrations/` for the authoritative definitions.
 
----
+| Table | Purpose | Key fields |
+| ----- | ------- | ---------- |
+| `documents` | Imported items and processing state | `id`, `user_id`, `title`, `author`, `site_name`, `source_type`, `source_url`, `storage_path`, `language`, `direction`, `word_count`, `est_minutes`, `slice_count`, `status`, `error_message` |
+| `slices` | Sanitized reading sessions | `id`, `document_id`, `user_id`, `idx`, `html`, `word_count`, `est_minutes`, `start_heading` |
+| `reading_progress` | Furthest slice reached per user/document | `user_id`, `document_id`, `current_slice`, `completed_slices`, `updated_at` |
+| `slice_completions` | Append-only completed slice log | `user_id`, `document_id`, `slice_idx`, `completed_at` |
+| `user_settings` | Per-user reading preferences | `user_id`, `theme`, `reading_font`, `urdu_font`, `font_size`, `line_height`, `line_width`, `show_images`, `updated_at` |
 
-## 📚 `documents`
-
-Stores imported content and reading progress.
-
-| Attribute        | Type         | Required | Description                |
-| ---------------- | ------------ | -------: | -------------------------- |
-| `userId`         | String       |        ✅ | Owner of the document      |
-| `title`          | String       |        ✅ | Document title             |
-| `originalUrl`    | String       |        ❌ | Original article URL       |
-| `rawContent`     | Large Text   |        ✅ | Extracted document content |
-| `slicedSessions` | String Array |        ❌ | Generated reading sessions |
-| `progress`       | Integer      |        ❌ | Reading progress           |
-| `language`       | String       |        ❌ | Content language           |
-
-Example:
-
-```json
-{
-  "userId": "user_123",
-  "title": "The Future of Computing",
-  "originalUrl": "https://example.com/article",
-  "rawContent": "Article content...",
-  "slicedSessions": [
-    "Session 1...",
-    "Session 2...",
-    "Session 3..."
-  ],
-  "progress": 42,
-  "language": "en"
-}
-```
-
----
-
-## ⚙️ `user_settings`
-
-Stores individual reading preferences.
-
-| Attribute     | Type    | Default    |
-| ------------- | ------- | ---------- |
-| `userId`      | String  | —          |
-| `theme`       | String  | `paper`    |
-| `fontFamily`  | String  | `literata` |
-| `fontSize`    | Integer | `18`       |
-| `lineSpacing` | Float   | `1.6`      |
+Policies restrict each row to `user_id = auth.uid()`. Uploaded originals live in
+the private `originals` bucket at `{user_id}/{document_id}/original.{ext}`, and
+the engine receives short-lived signed URLs.
 
 Supported themes:
 
@@ -825,7 +830,7 @@ Recommended practices:
 
 * Never commit `.env` files
 * Keep secrets server-side
-* Configure Appwrite permissions carefully
+* Enforce Supabase row-level security (RLS) policies
 * Validate uploaded files
 * Sanitize extracted HTML
 * Validate API requests
@@ -905,7 +910,7 @@ Individual feature development.
 Examples:
 
 ```text
-feature/appwrite-auth
+feature/supabase-auth
 feature/reader-ui
 feature/urdu-fonts
 feature/session-slicing
@@ -972,7 +977,7 @@ git commit -m "feat: add Urdu RTL reader"
 
 git commit -m "fix: prevent duplicate document imports"
 
-git commit -m "docs: update Appwrite setup"
+git commit -m "docs: update Supabase setup"
 
 git commit -m "style: improve reader typography"
 ```
@@ -1021,9 +1026,9 @@ sequenceDiagram
 
     User->>Kradle: Open application
 
-    Kradle->>Appwrite: Authenticate user
+    Kradle->>Supabase: Authenticate user
 
-    Appwrite-->>Kradle: Return session
+    Supabase-->>Kradle: Return session
 
     User->>Kradle: Paste article URL
 
@@ -1039,15 +1044,15 @@ sequenceDiagram
 
     FastAPI-->>Kradle: Return processed content
 
-    Kradle->>Appwrite: Save document
+    Kradle->>Supabase: Save document
 
-    Appwrite-->>Kradle: Return document ID
+    Supabase-->>Kradle: Return document ID
 
     Kradle->>User: Open reader
 
     User->>Kradle: Read session
 
-    Kradle->>Appwrite: Save progress
+    Kradle->>Supabase: Save progress
 ```
 
 ---
@@ -1091,7 +1096,7 @@ Urdu and RTL support are treated as first-class functionality rather than an aft
       FOUNDATION        READING         PROCESSING
           │                │                │
       Authentication    Themes          Web Extraction
-      Appwrite Setup    Typography      PDF Parsing
+      Supabase Setup    Typography      PDF Parsing
       Library           RTL Support     DOCX Parsing
           │                │             Slicing
           └────────────────┼────────────────┘

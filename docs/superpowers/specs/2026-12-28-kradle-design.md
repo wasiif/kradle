@@ -44,7 +44,7 @@ No recommendation feed, no notifications begging for attention, no decorative mo
 
 | Area | Decision | Why |
 |---|---|---|
-| Backend services | **Supabase** (Auth, Postgres, Storage) | Relational data fits progress/checkpoints/stats; RLS is auditable SQL; `@supabase/ssr` is mature for Next 14; local dev works in Codespaces. **Replaces Appwrite everywhere.** |
+| Backend services | **Supabase** (Auth, Postgres, Storage) | Relational data fits progress/checkpoints/stats; RLS is auditable SQL; `@supabase/ssr` is mature for Next 14; local dev works in Codespaces. |
 | Engine | **FastAPI (Python 3.12)** stays, stateless, no DB credentials | Heavy document parsing belongs in its own service; clean boundary. |
 | Hosting | **Vercel** (web) + **Fly.io or Render** (engine, Docker) + **Supabase Cloud** | Zero-ops for a solo dev. Keepalive ping prevents free-tier project pause. |
 | Mock storage | **Not used** | Local Supabase (`supabase start`) replaces it; one storage path means no drift. |
@@ -388,7 +388,7 @@ Document processing timeout: set `export const maxDuration = 60` on process/prev
 ## 8. Security & privacy checklist
 
 - [ ] All tables have RLS enabled + forced; policies tested with two different users (user B gets 0 rows / 403 on user A's ids).
-- [ ] Service-role key and `ENGINE_API_KEY` only in server env; never `NEXT_PUBLIC_`; grep CI guard.
+- [ ] `SUPABASE_SECRET_KEY` (service-role equivalent) and `ENGINE_API_KEY` only in server env; never `NEXT_PUBLIC_`; grep CI guard.
 - [ ] Engine routes require bearer key; `/health` leaks nothing.
 - [ ] SSRF: DNS resolve + `is_global` check before connect and at every redirect hop; no credentialed URLs; allowed ports only.
 - [ ] Uploads: signed URL with content-type + size constrained; extension + magic-byte sniffing; storage bucket MIME list.
@@ -413,8 +413,9 @@ Document processing timeout: set `export const maxDuration = 60` on process/prev
 | Var | Where | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | web (public) | |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web (public) | |
-| `SUPABASE_SERVICE_ROLE_KEY` | web server only | signing storage URLs |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | web (public) | Supabase publishable key (`sb_publishable_…`) |
+| `SUPABASE_SECRET_KEY` | web server only | Supabase secret key (`sb_secret_…`), replacing the legacy service-role key; signing storage URLs |
+| `SUPABASE_JWKS_URL` | web server | session JWT verification via JWKS |
 | `NEXT_PUBLIC_SITE_URL` | web | auth redirect base |
 | `ENGINE_URL` | web server | e.g. `https://kradle-engine.fly.dev` |
 | `ENGINE_API_KEY` | web server + engine | shared secret, 32+ random bytes |
@@ -460,7 +461,7 @@ Pydantic schemas + structured errors; SSRF-safe redirecting fetch; trafilatura U
 **Done when:** real articles, a text PDF, a DOCX, a pasted Urdu article, and a scanned PDF (clear `UNREADABLE`) all behave per §6; SSRF/XSS tests pass.
 
 ### Milestone 2 — Supabase + accounts + library/import
-Supabase local + migrations (schema, RLS, triggers, `advance_progress` RPC, bucket policies); `@supabase/ssr` clients + middleware; login/register/callback/sign-out; settings hydration/sync (theme already local-first); API routes in §7.2; dashboard library with progress/delete; import panel flows (URL/text preview→save; file signed upload→process); free-tier keepalive; `.env.example`, README and diagram switched from Appwrite to Supabase; devcontainer Docker feature.
+Supabase local + migrations (schema, RLS, triggers, `advance_progress` RPC, bucket policies); `@supabase/ssr` clients + middleware; login/register/callback/sign-out; settings hydration/sync (theme already local-first); API routes in §7.2; dashboard library with progress/delete; import panel flows (URL/text preview→save; file signed upload→process); free-tier keepalive; `.env.example`, README and diagram use Supabase throughout; devcontainer Docker feature.
 **Done when:** two real accounts cannot see each other's data (RLS tests); a user can register, import all four source types, see the library, delete a document, and sign out/in.
 
 ### Milestone 3 — The reader
@@ -488,4 +489,4 @@ Highlights & notes; text-to-speech (Web Speech); EPUB; offline PWA reading + syn
 | Engine downtime leaks to UI | `/api/health`, clear 503 message "Processing engine is unavailable, try again shortly"; Fly min machines 1 |
 | Solo-dev scope creep | Milestones above are sequential; backlog is explicitly post-v1 |
 
-**Current repo cleanup implied by this design:** remove Appwrite mentions from `.env.example`, `README.md` (badges, env block, tech table, diagram, prerequisites), and `apps/web/public/fonts/NotoNastaliqUrdu.ttf` when switching to `next/font`; replace `apps/web/lib/appwrite/.gitkeep` with `lib/supabase/` during Milestone 2.
+**Repo cleanup status:** Supabase clients live in `apps/web/lib/supabase/`; `.env.example`, `README.md`, `CONTRIBUTING.md`, and diagrams use Supabase throughout. The legacy bundled font file was removed when switching to `next/font`.

@@ -15,10 +15,10 @@ Kradle currently has a Next.js frontend and a FastAPI processing engine.
 ### Prerequisites
 
 - Node.js 18.17 or newer
-- Python 3.10 or newer
-- npm or pnpm
+- Python 3.12 or newer
+- npm
 - Git
-- An Appwrite Cloud or self-hosted instance
+- A Supabase project (or local Supabase via the Supabase CLI)
 
 Follow the setup instructions in the [README](README.md#-getting-started). In particular:
 
@@ -77,7 +77,7 @@ Examples:
 ```text
 feat: add Urdu RTL reader
 fix: prevent duplicate document imports
-docs: update Appwrite setup
+docs: update Supabase setup
 ```
 
 ## Code and Documentation Guidelines
