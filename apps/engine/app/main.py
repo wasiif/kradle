@@ -5,6 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.routes import router as process_router
 from app.config import APP_VERSION, MAX_CONCURRENT_PARSE_JOBS
 from app.errors import EngineError
 
@@ -65,6 +66,8 @@ def create_app() -> FastAPI:
     @application.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok", "version": APP_VERSION}
+
+    application.include_router(process_router)
 
     return application
 
